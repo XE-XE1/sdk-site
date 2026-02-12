@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Product, ProductCardProps } from '@types';
 import config from '@config/api';
+import defaultProductImage from '@assets/product-image/plank.png';
 import styles from './ProductSection.module.css';
 
 const ProductCard: React.FC<ProductCardProps> = ({
@@ -15,6 +16,13 @@ const ProductCard: React.FC<ProductCardProps> = ({
     getSelectedVariant
 }) => {
     const selectedVariant = getSelectedVariant(product.id);
+    const hasVariants = product.variants && product.variants.length > 0;
+
+    const imageSrc = product.image
+        ? (product.image.startsWith('http')
+            ? product.image
+            : `${config.api.baseURL}${product.image}`)
+        : defaultProductImage;
 
     return (
         <React.Fragment key={product.id}>
@@ -22,7 +30,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
             <div className={`${styles.productCard} ${isExpanded ? styles.expanded : ''}`}>
                 <div className={styles.cardImageContainer}>
                     <img
-                        src={`${config.api.baseURL}${product.image}`}
+                        src={imageSrc}
                         alt={product.name}
                         className={styles.productIcon}
                     />
@@ -55,6 +63,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    {!hasVariants && (
+                                        <tr>
+                                            <td colSpan={5}>Нет вариантов товара. Добавьте их в админке.</td>
+                                        </tr>
+                                    )}
                                     {product.variants.map(variant => (
                                         <tr
                                             key={variant.id}
@@ -62,25 +75,26 @@ const ProductCard: React.FC<ProductCardProps> = ({
                                                 } ${variant.stock === 0 ? styles.disabledRow : ''}`}
                                             onClick={() => variant.stock > 0 && onVariantSelect(product.id, variant.id)}
                                         >
-                                            <td className={styles.dimensionCell}>{variant.dimensions}</td>
-                                            <td>{variant.woodType}</td>
+                                            <td className={styles.dimensionCell}>{variant.dimensions || '-'}</td>
+                                            <td>{variant.woodType || '-'}</td>
                                             <td>
-                                                <span className={`${styles.gradeBadge} ${variant.grade === 'I' ? styles.gradeA :
-                                                    variant.grade === 'II' ? styles.gradeB : styles.gradeC
+                                                <span className={`${styles.gradeBadge} ${String(variant.grade || '').toUpperCase().includes('III') ? styles.gradeC :
+                                                    String(variant.grade || '').toUpperCase().includes('II') ? styles.gradeB :
+                                                        String(variant.grade || '').toUpperCase().includes('I') ? styles.gradeA : ''
                                                     }`}>
-                                                    {variant.grade}
+                                                    {variant.grade || '-'}
                                                 </span>
                                             </td>
                                             <td className={styles.priceCell}>
-                                                {variant.price.toLocaleString('ru-RU')} ₽
+                                                {(variant.price || 0).toLocaleString('ru-RU')} ₽
                                             </td>
                                             <td className={
-                                                variant.stock > 20 ? styles.inStock :
-                                                    variant.stock > 0 ? styles.lowStock : styles.outOfStock
+                                                (variant.stock || 0) > 20 ? styles.inStock :
+                                                    (variant.stock || 0) > 0 ? styles.lowStock : styles.outOfStock
                                             }>
                                                 <div className={styles.stockInfo}>
                                                     <span className={styles.stockIndicator}></span>
-                                                    {variant.stock > 0 ? `${variant.stock} шт` : 'Нет в наличии'}
+                                                    {(variant.stock || 0) > 0 ? `${variant.stock} шт` : 'Нет в наличии'}
                                                 </div>
                                             </td>
                                         </tr>

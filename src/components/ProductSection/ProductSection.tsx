@@ -30,10 +30,11 @@ const ProductSection: React.FC = () => {
     const fetchProducts = async () => {
         try {
             const data = await apiService.getProducts();
-            setProducts(data.data || data);
+            setProducts(data);
             setLoading(false);
         } catch (err) {
             console.error('Ошибка загрузки товаров:', err);
+            setLoading(false);
             // Можно добавить retry логику
         }
     };
